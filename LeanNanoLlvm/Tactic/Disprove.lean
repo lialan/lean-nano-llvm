@@ -87,7 +87,7 @@ well-formed initial memory (`(memory := m, m_wf)`):
 syntax "llvm_disprove " "[" term,* "]" (ppSpace disproveWitnessOpt)* : tactic
 
 elab_rules : tactic
-  | `(tactic| llvm_disprove [$args,*] $opts:disproveWitnessOpt*) => do
+  | `(tactic| llvm_disprove [$args,*] $opts:disproveWitnessOpt*) => withLegacyDefEq do
     let rvList := mkApp (mkConst ``List [levelZero]) (mkConst ``RegisterValue)
     let argsExpr ← elabTerm (← `([$args,*])) (some rvList)
     let mut extExpr? : Option Expr := none
@@ -174,10 +174,10 @@ private def runDisproveSearch (stx : Syntax) (hbBudget : Nat) (timeoutMs? : Opti
         (header := header)
 
 elab_rules : tactic
-  | `(tactic| llvm_disprove $cfgs:disproveCfg*) => do
+  | `(tactic| llvm_disprove $cfgs:disproveCfg*) => withLegacyDefEq do
     let (hb, to?) := parseDisproveCfgs cfgs
     runDisproveSearch (← getRef) hb to? false
-  | `(tactic| llvm_disprove? $cfgs:disproveCfg*) => do
+  | `(tactic| llvm_disprove? $cfgs:disproveCfg*) => withLegacyDefEq do
     let (hb, to?) := parseDisproveCfgs cfgs
     runDisproveSearch (← getRef) hb to? true
 

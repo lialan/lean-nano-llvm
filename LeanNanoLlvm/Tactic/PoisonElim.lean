@@ -195,7 +195,8 @@ def splitPoisonLocals : Nat → TacticM Unit
 
 /-- `llvm_poison_simp` is one `simp` pass with `simp_llvm` and the poison-elimination rules. -/
 macro "llvm_poison_simp" : tactic => `(tactic|
-    simp [simp_llvm, PoisonOr.isRefinedBy_ite_left, PoisonOr.isRefinedBy_ite_left_intW,
+    set_option backward.isDefEq.respectTransparency false in
+    set_option backward.isDefEq.respectTransparency.types false in simp [simp_llvm, PoisonOr.isRefinedBy_ite_left, PoisonOr.isRefinedBy_ite_left_intW,
        PoisonOr.isRefinedBy_ite_right_intW, PoisonOr.isRefinedBy_value_poison, handleFMF])
 
 /-- `llvm_ptr_simp` is `llvm_poison_simp` for a returned pointer: it also evaluates the
@@ -205,7 +206,8 @@ macro "llvm_poison_simp" : tactic => `(tactic|
     `a + 8 + 4 = a + 12` by the elaborator's offset arithmetic, which the kernel then checks by
     unfolding one successor at a time: `deep recursion` for large offsets. -/
 macro "llvm_ptr_simp" : tactic => `(tactic|
-    simp [simp_llvm, PoisonOr.isRefinedBy_ite_left, PoisonOr.isRefinedBy_ite_left_intW,
+    set_option backward.isDefEq.respectTransparency false in
+    set_option backward.isDefEq.respectTransparency.types false in simp [simp_llvm, PoisonOr.isRefinedBy_ite_left, PoisonOr.isRefinedBy_ite_left_intW,
        PoisonOr.isRefinedBy_ite_right_intW, PoisonOr.isRefinedBy_value_poison, handleFMF,
        AST.GEPFlags.hasNUSW, BitVec.saddOverflow, BitVec.uaddOverflow, toNat_shiftRight_width,
        mod_shiftRight_eq_zero, Pointer.isRefinedBy_id_mk, Nat.add_assoc,
@@ -377,7 +379,7 @@ def reduceGoal (fuel : Nat) : TacticM (List MVarId) := reduceGoalWith false fuel
     width is a field of `Pointer`, so until it is a number, the address (a `BitVec` of that width)
     cannot be simplified. It splits each pointer argument `argN` with a known width into its
     provenance `argN_prov` and address `argN_addr`. It fails if there is nothing to do. -/
-elab "llvm_ptr_widths" : tactic => withMainContext do
+elab "llvm_ptr_widths" : tactic => withLegacyDefEq <| withMainContext do
   let some d := (← getLCtx).findDecl? fun d =>
       if !d.isImplementationDetail &&
           (d.type.find? (·.isConstOf ``RegisterValue.ptrWidthsOkListB)).isSome then some d
@@ -443,6 +445,7 @@ def reduceValueGoal : TacticM (List MVarId) := do
       out := out ++ (← reduceGoalWith true 256)
     return out.toList
   discard <| tryRt (evalStep (← `(tactic|
+    set_option backward.isDefEq.respectTransparency false in
     first
     | rw [RegisterValue.isRefinedBy_bv_iff_poisonOr]
     | rw [RegisterValue.isRefinedBy_float_iff_poisonOr])))
@@ -461,7 +464,7 @@ def reduceValueGoal : TacticM (List MVarId) := do
     `llvm_intro; llvm_symexec` (on a `Config.IsRefinedBy` goal, `llvm_symexec`). Leaves that are immediate are closed; every other leaf is left
     open, with the poison guards it depends on as named hypotheses (`h`, `h_1`, ...). Goals that
     symbolic execution could not finish (`Config.IsRefinedBy`) are left unchanged. -/
-elab "llvm_bv" : tactic => do
+elab "llvm_bv" : tactic => withLegacyDefEq do
   let mut out := #[]
   for g in ← getGoals do
     if ← g.isAssigned then continue

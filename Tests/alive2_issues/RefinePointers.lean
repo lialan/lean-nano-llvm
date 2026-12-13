@@ -16,6 +16,7 @@ open LeanNanoLlvm Semantics Refinement
 
 
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `@tgt` refines `@src`, as the issue says: the source's extra `alloca` creates an object nothing
 names. The caller's memory and arguments name no future allocation, so the pointer loaded from
 `%pCur1` does not name it; a monotone environment answers and writes only with what its history
@@ -311,6 +312,7 @@ theorem topMem_wf : topMem.WellFormed := by
     exact ⟨rfl, by decide, by decide, by decide⟩
   · simp at h
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `@tgt` does not refine `@src` in our relation, which quantifies over every initial memory: in
 `topMem`, an object occupies the top of the address space, so `%arr` is placed where `%arr + 4`
 does not wrap, `%c` is `true`, and `@tgt`'s `false` is none of `@src`'s results, as the issue says (a false
@@ -481,6 +483,7 @@ theorem gapMem_wf : gapMem.WellFormed := by
       exact ⟨rfl, by decide, by decide, by decide⟩
     · simp at h
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `@tgt` does not refine `@src`, as the issue says. In `gapMem`, the only free space is `[8, 20)`,
 so `%a` is placed at 8 and `%a2` at 16, right after it: `%gep` equals `%a2`, the call to `@escape`
 emits the same event in both functions, and `@src` returns `true` where `@tgt` returns `false`. -/

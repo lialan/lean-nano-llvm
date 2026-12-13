@@ -313,9 +313,6 @@ theorem allocaCnt_fix {st' : MachineState} {regs : AssocMap Identifier RegisterV
     obtain ⟨⟨rfl, hb⟩, rfl⟩ := this
     refine ⟨?_, rfl⟩
     rw [hcnt']
-    have hb' := congrArg PoisonOr.toOption (eq_of_heq hb)
-    simp only [PoisonOr.value, Option.some.injEq] at hb'
-    rw [hb']
 
 /-- `allocaCnt_fix` for the form of the premise in `alloca_ok`. The count premise is the interpreter's count when every evaluation of the
 count expression gives it (and leaves memory unchanged). -/
@@ -342,9 +339,6 @@ theorem allocaCnt_fix1 {st' : MachineState} {regs : AssocMap Identifier Register
     obtain ⟨⟨rfl, hb⟩, rfl⟩ := this
     refine ⟨?_, rfl⟩
     rw [hcnt']
-    have hb' := congrArg PoisonOr.toOption (eq_of_heq hb)
-    simp only [PoisonOr.value, Option.some.injEq] at hb'
-    rw [hb']
 
 /-- **An `alloca` with a constant count of one.** Every relocation of the source may place the new
 object at any valid address; its successor is the interpreter's successor with the object moved
@@ -410,7 +404,6 @@ theorem RelocStep.alloca {k0 : AllocId} {st : MachineState} {frame : CallFrame}
       have := hall β n _ hev
       simp only [Except.ok.injEq, Prod.mk.injEq, RegisterValue.bv.injEq] at this
       obtain ⟨⟨rfl, hb⟩, _⟩ := this
-      cases eq_of_heq hb
     | alloca_count_nonint hev hni =>
       obtain ⟨w', bv', _, hall⟩ := hEval _ _ rfl
       have := hall β n _ hev
@@ -515,7 +508,7 @@ theorem RelocStep.alloca {k0 : AllocId} {st : MachineState} {frame : CallFrame}
           -- the new pointer
           have hget : mem'.objects.get? obj.allocId = some obj := by
             rw [hsh.mem'_eq]; simp
-          simp only [relocV, relocPtr, MemoryState.derivePointer, if_pos hk, hget, placeAt, if_true,
+          set_option backward.isDefEq.respectTransparency false in simp only [relocV, relocPtr, MemoryState.derivePointer, if_pos hk, hget, placeAt, if_true,
             BitVec.sub_self, BitVec.zero_add, hid']
           rw [hsh'.as_eq, hsh.as_eq]
         · -- the callers

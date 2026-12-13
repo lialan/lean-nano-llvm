@@ -201,8 +201,8 @@ def evalFCmp {ft : FloatType} (cfg : SemanticsConfig) (fmf : FastMathFlags)
     (lhs rhs : FloatW ft) : PoisonOr (BitVec 1) := do
   let x ← lhs
   let y ← rhs
-  match ft, x, y with
-  | .ppc_fp128, x, y =>
+  (match ft, x, y with
+  | .ppc_fp128, x, y => do
     let (a, aa) := unpackPPC128 x
     let (c, cc) := unpackPPC128 y
     let a ← handleFMF fmf true flipL a
@@ -230,12 +230,12 @@ def evalFCmp {ft : FloatType} (cfg : SemanticsConfig) (fmf : FastMathFlags)
       | .ule    => unordered || cmpOrd != .gt
       | .une    => unordered || cmpOrd != .eq
     pure (BitVec.ofBool b)
-  | _, x, y =>
+  | _, x, y => do
     let x ← handleFMF fmf true flipL x
     let y ← handleFMF fmf true flipR y
     let fx := handleDenormal (cfg.denormalModeFmt ft.format).input true denormL x
     let fy := handleDenormal (cfg.denormalModeFmt ft.format).input true denormR y
-    pure (BitVec.ofBool (evalFCmpPred pred fx fy))
+    pure (BitVec.ofBool (evalFCmpPred pred fx fy)))
 
 /-- Evaluate `fptoui` / `fptosi` (truncates toward zero, poison on NaN/Inf/out-of-range). -/
 def evalFPToInt {ft : FloatType} (dstW : Nat) (isSigned : Bool)

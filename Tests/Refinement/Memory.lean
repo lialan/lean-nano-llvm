@@ -99,6 +99,7 @@ private theorem readScalarBits_loop_modern_eq
       | false => exact ih ..
       | true => by_cases hi : i < numBits <;> simp only [hi, ↓reduceIte] <;> exact ih ..
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem byte_roundtrip_i8 (v : IntW 8) (o : OracleState) :
     bytesToValue .default64LE .modern
       (valueToBytes .default64LE .modern (.bv 8 v) (.int 8))
@@ -261,7 +262,7 @@ theorem ret_x_refines_alloca_store_load_i8 :
                     (StepRet.top_ok rfl (by llvm_step [allocaStoreLoadI8Def]) rfl)))
                 (StarStep.refl _)))))
         (RegisterValue.IsRefinedBy.refl _)
-        (by simpa [hbw1, mem2, hbw2, memFinal] using hmemRef)
+        (by simpa [hbw1, mem2, hbw2, memFinal, freeAllocaList] using hmemRef)
   · llvm_wf [allocaStoreLoadI8Def] at hargs
 
 open scoped LeanNanoLlvm.AST.Syntax in
@@ -339,7 +340,7 @@ theorem dead_alloca_store_elim_i8 :
                   (StepRet.top_ok rfl (by llvm_step [deadAllocaStoreI8Def]) rfl)))
               (StarStep.refl _))))
         (RegisterValue.IsRefinedBy.refl _)
-        (by simpa [MemoryState.derivePointer] using hmemRef)
+        (by simpa [MemoryState.derivePointer, freeAllocaList, memFinal, mem2] using hmemRef)
   · llvm_wf [deadAllocaStoreI8Def] at hargs
 
 /-! ### Caller-Visible Memory Refinement (Positive & Negative Tests) -/

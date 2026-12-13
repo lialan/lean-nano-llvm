@@ -253,15 +253,13 @@ theorem execAllocLibcall_sound {dl cfg mem objName name retTy argVals res}
                     exact AllocLibcallSpec.calloc_bad_args retTy _ (by
                       intro _ _ _ _ heq
                       simp only [List.cons.injEq, RegisterValue.bv.injEq, and_true] at heq
-                      obtain ⟨_, rfl, hp⟩ := heq
-                      exact PoisonOr.poison_ne_value _ (eq_of_heq hp))
+                      obtain ⟨_, rfl, hp⟩ := heq)
                 | _ => exact AllocLibcallSpec.calloc_bad_args retTy _ (by intro _ _ _ _ heq; simp at heq)
               | poison =>
                 exact AllocLibcallSpec.calloc_bad_args retTy _ (by
                   intro _ _ _ _ heq
                   simp only [List.cons.injEq, RegisterValue.bv.injEq, and_true] at heq
-                  obtain ⟨⟨rfl, hp⟩, _⟩ := heq
-                  exact PoisonOr.poison_ne_value _ (eq_of_heq hp))
+                  obtain ⟨⟨rfl, hp⟩, _⟩ := heq)
             | _ => exact AllocLibcallSpec.calloc_bad_args retTy _ (by intro _ _ _ _ heq; simp at heq)
           | cons a3 r3 =>
             exact AllocLibcallSpec.calloc_bad_args retTy (a1 :: a2 :: a3 :: r3) (by intro _ _ _ _ heq; cases heq)

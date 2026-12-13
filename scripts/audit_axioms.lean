@@ -21,19 +21,19 @@ def allowedAxioms : Array Name :=
   let env ← getEnv
   let mut checked : Nat := 0
   let mut modCount : Nat := 0
-  let mut state : CollectAxioms.State := {}
+  let mut axioms : NameSet := {}
   for modIdx in [:env.header.moduleNames.size] do
     let modName := env.header.moduleNames[modIdx]!
     if modName == `Main || modName.getRoot == `LeanNanoLlvm || modName.getRoot == `Tests then
       modCount := modCount + 1
       let modData := env.header.moduleData[modIdx]!
       for cName in modData.constNames do
-        let (_, s') := (CollectAxioms.collect cName).run env state
-        state := s'
+        for ax in ← collectAxioms cName do
+          axioms := axioms.insert ax
         checked := checked + 1
   IO.println s!"Checked {checked} constants across {modCount} project modules (LeanNanoLlvm + Tests + Main)."
-  IO.println s!"All axioms transitively referenced: {state.axioms.toList}"
-  let unexpected := state.axioms.filter fun ax => !allowedAxioms.contains ax
+  IO.println s!"All axioms transitively referenced: {axioms.toList}"
+  let unexpected := axioms.filter fun ax => !allowedAxioms.contains ax
   if unexpected.isEmpty then
     IO.println "AUDIT PASSED: Every constant uses ONLY standard Lean axioms {propext, Classical.choice, Quot.sound}!"
   else
@@ -45,8 +45,7 @@ def allowedAxioms : Array Name :=
         let modData := env.header.moduleData[modIdx]!
         for cName in modData.constNames do
           if shown < 20 then
-            let (_, s1) := (CollectAxioms.collect cName).run env {}
-            let bad1 := s1.axioms.filter fun ax => !allowedAxioms.contains ax
+            let bad1 := (← collectAxioms cName).filter fun ax => !allowedAxioms.contains ax
             if !bad1.isEmpty then
               IO.println s!"  {cName}: {bad1.toList}"
               shown := shown + 1

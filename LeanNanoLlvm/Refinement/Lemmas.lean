@@ -273,7 +273,8 @@ theorem evalSelectPure_bv (c : PoisonOr (BitVec 1)) (w : Nat) (t f : PoisonOr (B
   | poison => rfl
   | value b =>
     simp only [evalSelectPure]
-    split <;> rfl
+    show (if b != 0 then _ else _) = _
+    cases (b != 0) <;> rfl
 
 @[simp_llvm, simp_step]
 theorem evalSelectPure_float (c : PoisonOr (BitVec 1)) (ft : AST.FloatType)
@@ -284,7 +285,8 @@ theorem evalSelectPure_float (c : PoisonOr (BitVec 1)) (ft : AST.FloatType)
   | poison => rfl
   | value b =>
     simp only [evalSelectPure]
-    split <;> rfl
+    show (if b != 0 then _ else _) = _
+    cases (b != 0) <;> rfl
 
 @[simp_llvm, simp_step]
 theorem evalSelectPure_ptr (c : PoisonOr (BitVec 1)) (as : Nat) (t f : PoisonOr Pointer) :
@@ -294,7 +296,8 @@ theorem evalSelectPure_ptr (c : PoisonOr (BitVec 1)) (as : Nat) (t f : PoisonOr 
   | poison => rfl
   | value b =>
     simp only [evalSelectPure]
-    split <;> rfl
+    show (if b != 0 then _ else _) = _
+    cases (b != 0) <;> rfl
 
 @[simp_llvm, simp_step]
 theorem evalConversionExec_trunc (dl : AST.DataLayout) (cfg : SemanticsConfig) (mem : MemoryState)
@@ -447,7 +450,6 @@ theorem evalDivRemUB_ite_poison {w : Nat} {c : Prop} [Decidable c] {isS isR ex :
 theorem ieeeFloat_neg_neg {fmt : FloatFormat} (x : IEEEFloat fmt) : x.neg.neg = x := by
   cases x
   simp only [IEEEFloat.neg, IEEEFloat.mk.injEq]
-  ext i hi
-  simp; grind
+  simp only [BitVec.xor_assoc, BitVec.xor_self, BitVec.xor_zero]
 
 end LeanNanoLlvm.Refinement

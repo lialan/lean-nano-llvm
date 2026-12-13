@@ -74,13 +74,14 @@ theorem issue_51744 :
     · intro h; ext i hi
       have hi32 : i + 16 < 32 := by omega
       have hget := congrArg (fun v : BitVec 32 => v[i + 16]'hi32) h
-      simpa [hi, show ¬(i + 16 < 16) by omega, show i + 16 - 16 = i by omega] using hget
+      simpa [hi, hi32, show ¬(i + 16 < 16) by omega, show i + 16 - 16 = i by omega,
+        ← BitVec.getLsbD_eq_getElem] using hget
     · intro h; ext i hi
       by_cases h16 : i < 16
       · simp [h16]
       · have hi16 : i - 16 < 16 := by omega
         have hget := congrArg (fun v : BitVec 16 => v[i - 16]'hi16) h
-        simpa [h16, hi16] using hget
+        simpa [h16, hi16, show i < 32 by omega, ← BitVec.getLsbD_eq_getElem] using hget
   constructor
   · intro h
     have hmul : (arg0 * 1355350016#32) * 51577#32 = 65536#32 * 51577#32 := congrArg (· * 51577#32) h
@@ -282,11 +283,6 @@ theorem issue_237772 :
     have hne510 : s.toNat ≠ 510 := fun h' => h (BitVec.eq_of_toNat_eq h')
     have hge : 255 ≤ s.toNat := by simpa [BitVec.le_def] using h_1
   · simp [BitVec.saddOverflow, BitVec.toInt_eq_toNat_cond]; omega
-  · rw [show (65281#16 : BitVec 16) = -(255#16) by decide, ← BitVec.sub_eq_add_neg]
-    apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_umod, BitVec.toNat_sub_of_le h_1]
-    simp only [BitVec.toNat_ofNat]
-    rw [Nat.mod_eq_of_lt (by omega : 255 < 2 ^ 16)]; omega
 
 /-!
 # LLVM Issue #238695: `[InstCombine] Missed optimization: fold ((x & (3 << n)) >> n) to ((x >> n) & 3)`

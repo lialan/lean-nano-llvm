@@ -158,12 +158,13 @@ def sdiv? {w : Nat} (x y : BitVec w) : IntW w :=
 theorem sdiv?_denom_zero_eq_poison {w : Nat} (x : BitVec w) :
   sdiv? x 0 = .poison := by
   simp [sdiv?]
+  rfl
 
 theorem sdiv?_eq_value_of_neq_allOnes {x y : BitVec w} (hy : y ≠ 0)
     (hx : BitVec.intMin w ≠ x) : sdiv? x y = .value (BitVec.sdiv x y) := by
   simp [sdiv?]
-  intro h
-  simp_all
+  simp [Ne.symm hx]
+  exact if_neg hy
 
 @[simp_llvm]
 def sdiv {w : Nat} (x y : IntW w) (flag : ExactFlag := {exact := false}) : IntW w := do
@@ -181,10 +182,7 @@ theorem sdiv?_eq_div_if {w : Nat} {x y : BitVec w} :
       then .poison
     else .value <| BitVec.sdiv x y
     := by
-  simp [sdiv?]
-  split <;> try simp_all
-  intro h
-  simp_all
+  simp [sdiv?, and_assoc]
 
 @[simp_llvm]
 def urem? {w : Nat} (x y : BitVec w) : IntW w :=

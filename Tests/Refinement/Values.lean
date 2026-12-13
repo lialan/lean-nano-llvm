@@ -440,6 +440,7 @@ theorem fneg_fneg_is_refined_by_id : fnegFnegDef ⊒ idFloatDef := by
 private theorem handleDenormal_ieee (x : IEEEFloat FloatFormat.single) (b1 b2 : Bool) :
     handleDenormal .ieee b1 b2 x = x := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem evalFloatBinary_fadd_refines_nnan (va vb : FloatW .float) (o : OracleState) :
     ∃ (rt rs : FloatW .float) (o1 o2 : OracleState),
       evalFloatBinaryExec .modern (.fadd {}) (.float .float) (.float .float va) (.float .float vb) o =

@@ -289,6 +289,7 @@ theorem ExtraObj.ptrString_eq {k : AllocId} {mX mY : MemoryState} (h : ExtraObj 
     simp only [MemoryState.isInaccessible, List.contains_eq_mem, h.inacc _ hne]
   have hd : ∀ obj : MemoryObject, mX.objectDisplayName obj = mY.objectDisplayName obj := fun obj => by
     simp only [MemoryState.objectDisplayName, MemoryState.isIRGlobalObject, h.globals, h.funcs]
+    rfl
   have key : ∀ c, c ≠ k → mX.objects.get? c = mY.objects.get? c ∧
       ∀ obj, mY.objects.get? c = some obj → obj.allocId ≠ k :=
     fun c hc => ⟨h.get_ne c hc, fun obj hg => h.allocId_ne c obj hg⟩

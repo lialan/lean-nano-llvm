@@ -90,7 +90,7 @@ def splitExtResultCase : TacticM (List MVarId) := do
     simpValueAttrs
     -- a `range` check of its bits: the bounds are ground terms
     discard <| tryStep (evalStep (← `(tactic| simp only [BitVec.reduceOfInt, BitVec.reduceNeg, BitVec.reduceToNat,
-      Nat.reduceLeDiff, Nat.reduceLTLE, Nat.not_lt_zero, decide_false, Bool.or_false,
+      Nat.reduceLeDiff, Nat.not_lt_zero, decide_false, Bool.or_false,
       Bool.and_false, ↓reduceIte, ge_iff_le])))
     simpAfterStep
     gs'' := gs'' ++ (← getGoals)
@@ -150,7 +150,7 @@ def trySplitExtResult : TacticM Bool := do
 
 /-- `llvm_split_ext_result`: generalize and case-split an external call result
     (used by `llvm_symexec` and `llvm_refine??` scripts). -/
-elab "llvm_split_ext_result" : tactic => do
+elab "llvm_split_ext_result" : tactic => withLegacyDefEq do
   unless ← trySplitExtResult do
     throwError "llvm_split_ext_result: failed"
 
@@ -250,7 +250,7 @@ def normalizeEnvFields : TacticM Unit := do
 
 /-- `llvm_norm_env`: evaluate closed `RefinementEnv.dl` / `RefinementEnv.cfg` projections
     in the goal (used by `llvm_symexec` and `llvm_refine??` scripts). -/
-elab "llvm_norm_env" : tactic => normalizeEnvFields
+elab "llvm_norm_env" : tactic => withLegacyDefEq normalizeEnvFields
 
 /-- One symbolic execution step on a `Config.IsRefinedBy` goal given its inspected actions. -/
 def stepRefinementGoal (actX actY : NextAction) : TacticM Bool := do
@@ -335,7 +335,7 @@ def recoverLostRefinementGoals (before : PersistentHashMap MVarId MetavarDecl) :
     source and target using O(1) AST head dispatch, handles symbolic `condBr`/`switch` branching
     and nondeterministic `freeze`, closes `.ub` / `unreachable` / `condBr poison` / `switch poison`
     goals immediately, and reduces `.halted` vs `.halted` to `RegisterValue.IsRefinedBy .id retX retY`. -/
-elab "llvm_symexec" : tactic => do
+elab "llvm_symexec" : tactic => withLegacyDefEq do
   let before := (← getMCtx).decls
   let outer ← execFallbackUsed.get
   execFallbackUsed.set false

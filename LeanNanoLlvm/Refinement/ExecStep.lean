@@ -32,7 +32,7 @@ mutual
 theorem RegisterValue.isRefinedBy_self_of_ptrFree (inj : MemoryInjection) :
     ∀ v : RegisterValue, v.ptrFree = true → RegisterValue.IsRefinedBy inj v v
   | .bv w x, _ => by cases x using PoisonOr.casesOn' <;> simp [RegisterValue.IsRefinedBy]
-  | .float ft x, _ => by cases x using PoisonOr.casesOn' <;> simp [RegisterValue.IsRefinedBy]
+  | .float ft x, _ => by cases x using PoisonOr.casesOn' <;> simp [RegisterValue.IsRefinedBy] <;> rfl
   | .void, _ => trivial
   | .vector t es, h => ⟨rfl, RegisterValue.isRefinedByList_self_of_ptrFree inj es (by simpa [RegisterValue.ptrFree] using h)⟩
   | .array t es, h => ⟨rfl, RegisterValue.isRefinedByList_self_of_ptrFree inj es (by simpa [RegisterValue.ptrFree] using h)⟩
@@ -109,7 +109,7 @@ mutual
 theorem RegisterValue.isRefinedBy_self_of_idOn {inj : MemoryInjection} :
     ∀ (v : RegisterValue), (∀ a ∈ v.ptrIds, inj.map a = some a) → RegisterValue.IsRefinedBy inj v v
   | .bv w x, _ => by cases x using PoisonOr.casesOn' <;> simp [RegisterValue.IsRefinedBy]
-  | .float ft x, _ => by cases x using PoisonOr.casesOn' <;> simp [RegisterValue.IsRefinedBy]
+  | .float ft x, _ => by cases x using PoisonOr.casesOn' <;> simp [RegisterValue.IsRefinedBy] <;> rfl
   | .void, _ => trivial
   | .ptr as x, h => by
     cases x using PoisonOr.casesOn' with
@@ -355,7 +355,7 @@ theorem Config.IsRefinedBy.of_event_step_both {callerIds : List AllocId} {cX cX'
       rcases h.2.1 _ r m (Terminates.of_erase hce hrest) with
         ⟨trX, rX, mX, inj, hid, hTX, htr, hv, hm⟩ | hab
       · left
-        exact ⟨e :: trX, rX, mX, inj, hid, by simpa using StarStep.step hX hTX,
+        exact ⟨e :: trX, rX, mX, inj, hid, by simpa [Terminates] using StarStep.step hX hTX,
           ⟨he inj hid, htr⟩, hv, hm⟩
       · right; simpa using liftAb _ hab
   · intro t hd
@@ -436,7 +436,7 @@ theorem Config.IsRefinedBy.of_event_step_sub {callerIds ids' : List AllocId} {cX
       rcases h.2.1 _ r m (Terminates.of_erase hce hrest) with
         ⟨trX, rX, mX, inj, hid, hTX, htr, hv, hm⟩ | hab
       · left
-        exact ⟨e :: trX, rX, mX, inj, MemoryInjection.IdOn.mono_ids hid hsub, by simpa using StarStep.step hX hTX,
+        exact ⟨e :: trX, rX, mX, inj, MemoryInjection.IdOn.mono_ids hid hsub, by simpa [Terminates] using StarStep.step hX hTX,
           ⟨he inj hid, htr⟩, hv, MemoryState.IsRefinedBy.mono_ids hm hsub⟩
       · right; simpa using liftAb _ hab
   · intro t hd
@@ -578,7 +578,7 @@ theorem Config.IsRefinedBy.of_event_step_refined {callerIds ids' : List AllocId}
       rcases h.2.1 _ r m (Terminates.of_erase hce hrest) with
         ⟨trX, rX, mX, inj, hid, hTX, htr, hv, hm⟩ | hab
       · left
-        exact ⟨eX :: trX, rX, mX, inj, MemoryInjection.IdOn.mono_ids hid hsub, by simpa using StarStep.step hX hTX,
+        exact ⟨eX :: trX, rX, mX, inj, MemoryInjection.IdOn.mono_ids hid hsub, by simpa [Terminates] using StarStep.step hX hTX,
           ⟨he inj hid, htr⟩, hv, MemoryState.IsRefinedBy.mono_ids hm hsub⟩
       · right; simpa using liftAb _ hab
   · intro t hd
@@ -785,7 +785,7 @@ theorem Config.IsRefinedBy.of_step_right_forall_ev {callerIds : List AllocId}
       · rcases h.2.1 _ _ _ hrest with ⟨trX, rX, mX, inj, hid, hTX, htr, hv, hm⟩ | hab
         · left
           exact ⟨eX :: trX, rX, mX, inj, MemoryInjection.IdOn.mono_ids hid hsub,
-            by simpa using StarStep.step hX hTX, ⟨he inj hid, htr⟩, hv,
+            by simpa [Terminates] using StarStep.step hX hTX, ⟨he inj hid, htr⟩, hv,
             MemoryState.IsRefinedBy.mono_ids hm hsub⟩
         · right; simpa using liftAb hX hsub he _ hab
   · intro t hd

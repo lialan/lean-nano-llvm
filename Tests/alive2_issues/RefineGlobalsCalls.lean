@@ -139,7 +139,7 @@ b:
 " := by
   llvm_intro
   llvm_symexec
-  case value.inl.h.h.hret => exact RegisterValue.IsRefinedBy.refl _
+  case value.inl.h.h => exact RegisterValue.IsRefinedBy.refl _
   case value.inr.h.h =>
     -- `@t` is external: where the initial memory puts it decides the step; in every case both
     -- sides load from the same pointer (or fail the same way)

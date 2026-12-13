@@ -117,7 +117,7 @@ private def goalHasOrderAtoms (g : MVarId) : MetaM Bool := g.withContext do
 /-- `llvm_bool_cases` case-splits the main goal on up to three Bool atoms (see `isBoolAtom`),
     with the case as a hypothesis `hb : atom = true/false`, and tries to close every case with
     `simp_all`, `grind`, `bv_omega`, or `toInt` arithmetic. It fails unless all cases close. -/
-elab "llvm_bool_cases" : tactic => do
+elab "llvm_bool_cases" : tactic => withLegacyDefEq do
   let atoms ← boolAtoms 3
   if atoms.isEmpty then throwError "llvm_bool_cases: no Bool atoms"
   for a in atoms do
@@ -259,14 +259,14 @@ private def runRefine : TacticM (Array (Option String)) := do
     `llvm_intro` and `llvm_symexec` when needed, then `llvm_bv`, then tries the closers listed in
     the module documentation on every remaining leaf. Leaves it cannot prove are exactly the
     pure `BitVec` goals `llvm_bv` produces, with named poison guards. -/
-elab "llvm_refine" : tactic => do
+elab "llvm_refine" : tactic => withLegacyDefEq do
   discard runRefine
 
 /-- `llvm_refine?` behaves like `llvm_refine` and also emits a `Try this:` suggestion (like
     `simp?`) with the proof it found: `llvm_bv` followed by one bullet per leaf, naming the
     closer that proved it. A leaf no closer proves gets `· sorry`, to be replaced by a manual
     proof. The suggested script skips the closer search, so it elaborates faster. -/
-elab tk:"llvm_refine?" : tactic => do
+elab tk:"llvm_refine?" : tactic => withLegacyDefEq do
   let used ← runRefine
   let mut lines := #["llvm_bv"]
   for c? in used do
@@ -338,7 +338,7 @@ def renderGoal (m : Std.HashMap Name (Array StepRecord)) (skip : NameSet) :
     expanded into the individual steps they took: the symbolic-execution steps, the
     `PoisonOr` and branch case splits, the guard splits, the `simp` calls, and the closer of
     every leaf. Every case split becomes a group of bullets. A leaf left open is `sorry`. -/
-elab tk:"llvm_refine??" : tactic => do
+elab tk:"llvm_refine??" : tactic => withLegacyDefEq do
   let root ← getMainGoal
   let s ← saveState
   try

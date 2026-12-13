@@ -136,7 +136,7 @@ def _root_.LeanNanoLlvm.Semantics.RegisterValue.scalarB : RegisterValue → Bool
 theorem RegisterValue.isRefinedBy_self_of_scalarB (inj : MemoryInjection) :
     ∀ v : RegisterValue, v.scalarB = true → RegisterValue.IsRefinedBy inj v v
   | .bv _ x, _ => by cases x using PoisonOr.casesOn' <;> simp [RegisterValue.IsRefinedBy]
-  | .float _ x, _ => by cases x using PoisonOr.casesOn' <;> simp [RegisterValue.IsRefinedBy]
+  | .float _ x, _ => by cases x using PoisonOr.casesOn' <;> simp [RegisterValue.IsRefinedBy] <;> rfl
   | .void, _ => trivial
   | .byte .., h | .ptr .., h | .vector .., h | .array .., h | .struct .., h => by
     simp [RegisterValue.scalarB] at h
@@ -764,7 +764,7 @@ theorem not_isRefinedBy_of_scalarRefinesB {vX vY : RegisterValue} (h : scalarRef
     | (rename_i w1 x w2 y; cases x using PoisonOr.casesOn' <;> cases y using PoisonOr.casesOn' <;>
         simp_all)
     | skip
-  all_goals (obtain ⟨hw, hv⟩ := hr; subst hw; exact h rfl (by rw [← hv]))
+  all_goals (obtain ⟨hw, hv⟩ := hr; subst hw; first | exact h rfl (by rw [← hv]) | (subst hv; exact Bool.eq_false_iff.mp (h rfl) (@beq_self_eq_true (IEEEFloat w1.format) _ _ _)))
 
 
 /-- The configuration and the events of an interpreter run (default oracle), as small names for

@@ -146,7 +146,7 @@ define i1 @tgt(ptr %p, i32 %offset) {
   llvm_bv
   -- what remains: `p2`'s low 32 bits are `p`'s plus the offset, without unsigned overflow
   have hw : arg0.addrWidth = 64 := by
-    simpa [RegisterValue.ptrWidthsOkListB, RegisterValue.ptrWidthsOkB] using hptrw
+    simpa [RegisterValue.ptrWidthsOkListB, RegisterValue.ptrWidthsOkB, RefinementEnv.ofTopLevel, AST.DataLayout.getPointerLayout] using hptrw
   have hov := h_ite_sym_1
   obtain ⟨prov, w, a⟩ := arg0
   simp only at hw hov ⊢

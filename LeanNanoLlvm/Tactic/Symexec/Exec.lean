@@ -305,7 +305,7 @@ def stepByExec (which : String) : TacticM Bool := do
 
 /-- `llvm_exec_step "left"|"right"|"event"|"event-refined"|"avoid-event"|"avoid"`:
     take one generic interpreter step (used by `llvm_symexec` and `llvm_refine??` scripts). -/
-elab "llvm_exec_step " which:str : tactic => do
+elab "llvm_exec_step " which:str : tactic => withLegacyDefEq do
   unless ← stepByExec which.getString do
     throwError "llvm_exec_step {which.getString}: failed"
 
@@ -394,7 +394,7 @@ def revealConfigArg (idx : Nat) : TacticM Bool := do
 
 /-- `llvm_reveal_config idx`: evaluate the `idx`-th configuration argument of the goal to a
     constructor (used by `llvm_symexec` and `llvm_refine??` scripts). -/
-elab "llvm_reveal_config " idx:num : tactic => do
+elab "llvm_reveal_config " idx:num : tactic => withLegacyDefEq do
   unless ← revealConfigArg idx.getNat do
     throwError "llvm_reveal_config {idx.getNat}: failed"
 end Tactics

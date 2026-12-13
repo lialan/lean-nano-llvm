@@ -123,12 +123,12 @@ theorem RelocRunE.reach {k0 : AllocId} :
         refine ⟨j + 1, by omega, ?_, β'', n'', ?_⟩
         · simp only [traceOf]
           exact TrVar.cons_opt htr _
-        · simpa only [finalRun] using hx
+        · simpa only [finalRun, succCfg] using hx
       | false =>
         have hd : (relocCfg k0 β' n' (succCfg c)).isRunningB = false := by
           rw [relocCfg_isRunningB]; exact hc1
         obtain ⟨rfl, rfl⟩ := StarStep.eq_of_stuck hs' (Config.not_running_of_erase hy hd)
-        refine ⟨1, by omega, ?_, β', n', by simpa only [finalRun] using hy⟩
+        refine ⟨1, by omega, ?_, β', n', by simpa only [finalRun, succCfg] using hy⟩
         simpa [traceOf] using TrVar.cons_opt (k0 := k0) (objs := cfgObjs c) (β := β)
           (t' := []) (t := []) trivial (stepEvOf default c)
 

@@ -104,10 +104,6 @@ theorem pr_238951 :
       }
     ] := by
   llvm_refine
-  -- `h_br` is the branch condition; the `taken` side must return `true`.
-  intro h0; apply h_br
-  have : (arg0 &&& 7#8) &&& 3#8 = 0#8 := by rw [h0]; rfl
-  simpa [BitVec.and_assoc, show (7#8 : BitVec 8) &&& 3#8 = 3#8 by decide] using this
 
 /-!
 # LLVM PR #240002: `[DivRemPairs] Recognize another "expanded rem" pattern`

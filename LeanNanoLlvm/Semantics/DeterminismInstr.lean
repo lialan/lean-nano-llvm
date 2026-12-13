@@ -956,7 +956,7 @@ theorem StepTerm.exec_complete {st frame callers tid term c'}
     exact ⟨default, by simp only [execTerm, he.exec_ok hcf default]; exact StepJump.exec_complete hphi hj default⟩
   | condBr_poison he =>
     simp only [Terminator.choiceFreeSyn] at hcf
-    exact ⟨default, by simp [execTerm, he.exec_ok hcf default, Config.erase]⟩
+    exact ⟨default, by simp [execTerm, he.exec_ok hcf default, Config.erase]; rfl⟩
   | condBr_err he =>
     simp only [Terminator.choiceFreeSyn] at hcf
     obtain ⟨e', hx, he'⟩ := he.exec_err hcf default
@@ -984,6 +984,7 @@ theorem StepTerm.exec_complete {st frame callers tid term c'}
     refine ⟨default, ?_⟩
     have he' := he.exec_ok hcf default
     cases v <;> simp_all [execTerm, Config.erase]
+    all_goals exact absurd HEq.rfl (hne _ _ rfl)
   | indirectBr_ok => simp [Terminator.choiceFreeSyn] at hcf
   | indirectBr_poison => simp [Terminator.choiceFreeSyn] at hcf
   | indirectBr_invalid => simp [Terminator.choiceFreeSyn] at hcf

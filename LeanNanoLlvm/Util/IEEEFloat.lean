@@ -158,8 +158,7 @@ def neg (x : IEEEFloat fmt) : IEEEFloat fmt :=
 @[simp]
 theorem neg_neg (x : IEEEFloat fmt) : x.neg.neg = x := by
   cases x
-  simp [neg, BitVec.xor_assoc]
-  exact BitVec.xor_zero
+  simp only [neg, BitVec.xor_assoc, BitVec.xor_self, BitVec.xor_zero]
 
 /-- Bitwise absolute value (clears the sign bit, including for NaN and -0). -/
 def abs (x : IEEEFloat fmt) : IEEEFloat fmt :=

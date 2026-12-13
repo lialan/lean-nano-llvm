@@ -400,7 +400,7 @@ theorem Config.IsRefinedBy.of_starStep_left {callerIds : List AllocId} {cX cX' c
   refine ⟨fun t ht => Config.AbortsBefore.of_starStep hsX (hab t ht), ?_, ?_, ?_⟩
   · intro trY retY memY htY
     rcases hterm trY retY memY htY with ⟨trX, retX, memX, inj, hid, htermX, htr, hret, hmem⟩ | hab'
-    · exact Or.inl ⟨trX, retX, memX, inj, hid, by simpa using StarStep.trans hsX htermX, htr, hret, hmem⟩
+    · exact Or.inl ⟨trX, retX, memX, inj, hid, by simpa [Terminates] using StarStep.trans hsX htermX, htr, hret, hmem⟩
     · exact Or.inr (Config.AbortsBefore.of_starStep hsX hab')
   · intro trY hdY
     rcases hdiv trY hdY with ⟨trX, inj, hid, hdX, htr⟩ | hab'

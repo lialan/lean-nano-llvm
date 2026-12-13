@@ -221,12 +221,12 @@ theorem RelocRun.reach {k0 : AllocId} :
         subst hyeq
         obtain ⟨htr, j, hj, β'', n'', hx⟩ := RelocRun.reach N (succCfg c) hrest hfin β' n' hv' tr' x hs'
         refine ⟨by simp [htr], j + 1, by omega, β'', n'', ?_⟩
-        simpa only [finalRun] using hx
+        simpa only [finalRun, succCfg] using hx
       | false =>
         have hd : (relocCfg k0 β' n' (succCfg c)).isRunningB = false := by
           rw [relocCfg_isRunningB]; exact hc1
         obtain ⟨rfl, rfl⟩ := StarStep.eq_of_stuck hs' (Config.not_running_of_erase hy hd)
-        exact ⟨rfl, 1, by omega, β', n', by simpa only [finalRun] using hy⟩
+        exact ⟨rfl, 1, by omega, β', n', by simpa only [finalRun, succCfg] using hy⟩
 
 /-- Along a certified run every configuration before the last is running. -/
 theorem RelocRun.running_before {k0 : AllocId} :

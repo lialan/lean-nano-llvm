@@ -72,6 +72,7 @@ theorem applySingleAttrPure_range_bv_value (dl : DataLayout) (mem : MemoryState)
         then .value x else .poison)) := by
   simp only [applySingleAttrPure, liftUnaryPure]
   split <;> split <;> simp_all
+  all_goals exact congrArg (RegisterValue.bv w) (if_neg (by omega)).symm
 
 /-- Binding an `.ok` in `Except` (the attribute sequence of a value). -/
 theorem except_bind_ok {ε α β : Type} (a : α) (f : α → Except ε β) :

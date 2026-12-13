@@ -16,7 +16,7 @@ open Lean Meta Elab Tactic
     which `rfl` or `decide` can raise on `BitVec` goals with large literals) into an ordinary
     failure. `try` and `first` do not catch runtime exceptions, so without this guard one such
     closer aborts the whole tactic instead of leaving the goal open. -/
-elab "llvm_guard " t:tacticSeq : tactic => do
+elab "llvm_guard " t:tacticSeq : tactic => withLegacyDefEq do
   let s ← saveState
   tryCatchRuntimeEx (evalTactic t) fun e => do
     restoreState s
@@ -173,7 +173,7 @@ def destructArgs : Nat → FVarId → IO.Ref Nat → TacticM Unit
     introduces `initMem`, `args`, `ext` and the hypotheses (`hwfMem`, `hargs`, `hmono`: the
     environment is monotone), destructures `args` for any arity `0..N`, and reduces
     `initCallConfig` on both source and target to `.running` configurations. -/
-elab "llvm_intro" : tactic => do
+elab "llvm_intro" : tactic => withLegacyDefEq do
   let defNames ← getRefinementDefConsts
   evalStep (← `(tactic|
     dsimp only [HRefinement.IsRefinedBy, Refinement.IsRefinedBy, instHRefinementOfRefinement,
@@ -304,6 +304,23 @@ def solveEvalPhis (fuel : Nat) : TacticM Unit := do
       evalStep (← `(tactic| ((try llvm_step); rfl)))
       solveEvalPhis fuel
 
+/-- Reduce a `match` at `instances` transparency, and a cast `h ▸ x` along a proof of `n = m`
+    where `n` and `m` are definitionally equal. Lean v4.28 reduced a `match` in `simp` at
+    `instances` transparency. Lean v4.36 reduces it at `reducible` transparency, which cannot decide
+    a numeric pattern (`.bv 8 _`) on a discriminant built with `PoisonOr.value`, and the cast that
+    such a pattern leaves on the value carries a proof `Decidable.reflects_decide (n = m)` that
+    only reduces to `Eq.refl` when `n = m` is decided. -/
+dsimproc [simp_step, simp_llvm] reduceMatcherInstances (_) := fun e => do
+  let some fn := e.getAppFn.constName? | return .continue
+  if (← isMatcher fn) then
+    match ← withTransparency .instances (reduceMatcher? e) with
+    | .reduced e' => return .visit e'.headBeta
+    | _ => return .continue
+  if fn == ``Eq.rec || fn == ``Eq.ndrec then
+    let e' ← withTransparency .default (whnfCore e)
+    if e' != e then return .visit e'
+  return .continue
+
 private structure AfterStepSimpData where
   preThms : SimpTheorems
   mainThms : SimpTheorems
@@ -356,13 +373,14 @@ private def getAfterStepSimpData : MetaM AfterStepSimpData := do
   let mut simprocs : Simp.Simprocs := {}
   simprocs ← simprocs.add ``reduceIte false
   simprocs ← simprocs.add ``reduceDIte false
+  simprocs ← simprocs.add ``reduceMatcherInstances false
   let d : AfterStepSimpData := { preThms, mainThms, simprocs }
   afterStepSimpCache.set (some d)
   return d
 
 /-- `llvm_simp_after_step` simplifies a `Config.IsRefinedBy` goal right after a symbolic step:
     it commits the step's frame and register updates and evaluates pure operations. -/
-elab "llvm_simp_after_step" : tactic => do
+elab "llvm_simp_after_step" : tactic => withLegacyDefEq do
   let g ← getMainGoal
   let d ← g.withContext getAfterStepSimpData
   let congr ← getSimpCongrTheorems
@@ -427,7 +445,7 @@ def normalizeProjMatch : TacticM Unit := do
       replaceMainGoal [g']
 
 /-- `llvm_defeq_norm`: `normalizeProjMatch` as a tactic. -/
-elab "llvm_defeq_norm" : tactic => normalizeProjMatch
+elab "llvm_defeq_norm" : tactic => withLegacyDefEq normalizeProjMatch
 
 /-- An external call's event with its arguments as the environment sees them
 (`maskNoCaptureArgs`) and its `nocapture` views (`argViews`) evaluated, so that matching it
@@ -465,7 +483,7 @@ private def normNoCaptureGoal : TacticM Unit := do
 
 /-- `llvm_norm_nocapture`: evaluate the `nocapture` masking of external calls' arguments
 (`maskNoCaptureArgs`, `argViews`) where no argument is `nocapture`. -/
-elab "llvm_norm_nocapture" : tactic => normNoCaptureGoal
+elab "llvm_norm_nocapture" : tactic => withLegacyDefEq normNoCaptureGoal
 
 /-- Simplify a `Config.IsRefinedBy` goal immediately after taking a symbolic step. -/
 def simpAfterStep : TacticM Unit := do
