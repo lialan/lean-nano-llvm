@@ -397,9 +397,13 @@ def evalPureDetIntrinsic? (cfg : SemanticsConfig) (name : String) (retTy : LlvmR
     let (x, y, z) := cfg.workItemId?.getD (0, 0, 0)
     let id := if strEq name "llvm.amdgcn.workitem.id.x" then x
       else if strEq name "llvm.amdgcn.workitem.id.y" then y else z
-    some <| match retTy with
-      | .ret (.int 32) => .ok (.bv 32 (.value (BitVec.ofNat 32 id)))
-      | _ => .error (.staticError s!"{name} expects i32 return type")
+    -- signature `i32 ()`; an ID outside `[0, 1024)` (the AMDGPU maximum workgroup size) is an
+    -- environment outside the supported launches, not a value of the program
+    some <| match retTy, argVals with
+      | .ret (.int 32), [] =>
+        if id < 1024 then .ok (.bv 32 (.value (BitVec.ofNat 32 id)))
+        else .error (.staticError s!"{name}: work-item ID {id} outside [0, 1024)")
+      | _, _ => .error (.staticError s!"{name} expects the signature i32 ()")
   else if strHasPrefix name "llvm.vscale" then
     -- a function's `vscale_range` is an assumption: executing it on a machine whose `vscale` is
     -- outside the range is UB (observed here, the only place `vscale` is read as a value)
