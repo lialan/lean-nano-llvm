@@ -390,6 +390,16 @@ def evalPureDetIntrinsic? (cfg : SemanticsConfig) (name : String) (retTy : LlvmR
     some (evalClmulIntrinsic retTy argVals)
   else if strHasPrefix name "llvm.pdep" || strHasPrefix name "llvm.pext" then
     some (evalPdepPextIntrinsic name retTy argVals)
+  else if (strEq name "llvm.amdgcn.workitem.id.x" || strEq name "llvm.amdgcn.workitem.id.y" ||
+      strEq name "llvm.amdgcn.workitem.id.z") && cfg.workItemId?.isSome then
+    -- the work-item ID in its workgroup along one dimension, a query of the launch environment
+    -- (`SemanticsConfig.workItemId?`); without an environment the intrinsic is not executed
+    let (x, y, z) := cfg.workItemId?.getD (0, 0, 0)
+    let id := if strEq name "llvm.amdgcn.workitem.id.x" then x
+      else if strEq name "llvm.amdgcn.workitem.id.y" then y else z
+    some <| match retTy with
+      | .ret (.int 32) => .ok (.bv 32 (.value (BitVec.ofNat 32 id)))
+      | _ => .error (.staticError s!"{name} expects i32 return type")
   else if strHasPrefix name "llvm.vscale" then
     -- a function's `vscale_range` is an assumption: executing it on a machine whose `vscale` is
     -- outside the range is UB (observed here, the only place `vscale` is read as a value)

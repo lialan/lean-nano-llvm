@@ -137,6 +137,10 @@ structure SemanticsConfig : Type where
   writes. Off (the default, and `llubi`'s behaviour): the attribute and memory effects have no
   effect. -/
   capturesNone  : Bool := false
+  /-- The executing work-item's ID in its workgroup (`x`, `y`, `z`), the launch environment's
+  answer to `llvm.amdgcn.workitem.id.{x,y,z}`. `none` (the default): those intrinsics are not
+  executed (a call is a static error, as for any intrinsic without semantics). -/
+  workItemId?   : Option (Nat × Nat × Nat) := none
 deriving Repr, DecidableEq
 
 namespace SemanticsConfig
