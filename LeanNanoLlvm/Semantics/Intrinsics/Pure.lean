@@ -921,6 +921,25 @@ private def evalGetVectorLengthIntrinsic (cfg : SemanticsConfig) (retTy : LlvmRe
   | [_, _, _], .ret (.int rw) => .ok (.bv rw .poison, o)
   | _, _ => .error (.staticError "llvm.experimental.get.vector.length expects (cnt, vf, scalable)")
 
+/-- The prefetch intrinsics: `llvm.prefetch` (LangRef: "no effect on the behavior of the
+program"), `llvm.amdgcn.global.prefetch`, `llvm.amdgcn.flat.prefetch` and
+`llvm.amdgcn.s.prefetch.data` (AMDGPU cache hints). -/
+def isPrefetchIntrinsic (name : String) : Bool :=
+  strEq name "llvm.prefetch" || strHasPrefix name "llvm.prefetch." ||
+    strEq name "llvm.amdgcn.global.prefetch" || strEq name "llvm.amdgcn.flat.prefetch" ||
+    strHasPrefix name "llvm.amdgcn.s.prefetch.data."
+
+/-- The result of a prefetch intrinsic: no effect, for every address (poison, null or outside
+every object included; a prefetch is a hint and its arguments are not `noundef`). The call must
+have the signature: a `void` result, a pointer, then integers. -/
+def evalPrefetch (name : String) (retTy : LlvmRetType) (argVals : List RegisterValue)
+    (o : OracleState) : Except ExecError (RegisterValue × OracleState) :=
+  match retTy, argVals with
+  | .void, .ptr _ _ :: rest =>
+    if rest.all (fun | .bv _ _ => true | _ => false) then .ok (.void, o)
+    else .error (.staticError s!"{name} expects a pointer and integer arguments")
+  | _, _ => .error (.staticError s!"{name} expects a pointer argument and a void result")
+
 /-- Pure non-memory LLVM intrinsics (integer, bit-manipulation, saturating, overflow, FP, assume). -/
 def evalPureIntrinsicExec? (cfg : SemanticsConfig) (name : String) (retTy : LlvmRetType)
     (fmf : FastMathFlags) (argVals : List RegisterValue) (o : OracleState) :
@@ -940,6 +959,9 @@ def evalPureIntrinsicExec? (cfg : SemanticsConfig) (name : String) (retTy : Llvm
     -- no effect: `llvm.fake.use` keeps its operands alive for debugging, `llvm.sideeffect` only
     -- blocks optimizations, `llvm.invariant.end` ends a promise the semantics does not track
     some (.ok (.void, o))
+  else if isPrefetchIntrinsic name then
+    -- a hint: no effect on the program's behaviour (`evalPrefetch`)
+    some (evalPrefetch name retTy argVals o)
   else if strHasPrefix name "llvm.annotation" || strHasPrefix name "llvm.launder.invariant.group" ||
           strHasPrefix name "llvm.strip.invariant.group" || strHasPrefix name "llvm.threadlocal.address" then
     -- the first argument (an annotation, a pointer with the same object and address; the
