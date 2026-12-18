@@ -35,7 +35,20 @@ elab "#llvm_web_functions " ir:str : command => do
 /-- Axioms a certified proof may use: Lean's standard axioms, and the axioms that trust Lean's
 compiler, which `bv_decide` and `native_decide` proofs use. -/
 def standardAxioms : Array Name := #[``propext, ``Classical.choice, ``Quot.sound]
-def compilerAxioms : Array Name := #[``Lean.ofReduceBool, ``Lean.ofReduceNat, ``Lean.trustCompiler]
+/-- Namespaces of native evaluation certificates, relative to their owning declaration. -/
+def compilerAxioms : Array Name := #[`_native.bv_decide, `_native.native_decide]
+
+-- Lean creates an axiom for each native evaluation. A user can imitate its name,
+-- so recheck the closed Boolean computation before reporting compiler trust.
+private def checkCompilerAxiom (ax : Name) : MetaM Bool := do
+  unless compilerAxioms.any (·.isSuffixOf ax.getPrefix) do
+    return false
+  let .axiomInfo info ← getConstInfo ax | return false
+  let some (ty, e, rhs) := info.type.eq? | return false
+  unless ty == mkConst ``Bool && rhs == mkConst ``Bool.true do return false
+  withoutModifyingEnv do
+    let .success _ ← Lean.Meta.nativeEqTrue `llvm_web_certify e | return false
+    return true
 
 /-! ### The theorem of the page
 
@@ -208,10 +221,11 @@ elab "#llvm_web_certify" : command => do
   -- An incomplete proof has errors or warnings of its own, so this says no more than needed.
   if axioms.contains ``sorryAx then
     throwError "{theoremName} is not certified: its proof is incomplete."
-  let unexpected := axioms.filter (fun ax => !(standardAxioms ++ compilerAxioms).contains ax)
+  let extra := axioms.filter (fun ax => !standardAxioms.contains ax)
+  let unexpected ← liftTermElabM <| extra.filterM fun ax => return !(← checkCompilerAxiom ax)
   unless unexpected.isEmpty do
     throwError "Proof depends on unsupported axioms: {unexpected.toList}"
-  let compiler := axioms.any compilerAxioms.contains
+  let compiler := !extra.isEmpty
   let pre : Json ← match goal.pre?, goal.disprove with
     | some pre, false => liftTermElabM do return toJson (← preHolds pre)
     | _, _ => pure (toJson true)

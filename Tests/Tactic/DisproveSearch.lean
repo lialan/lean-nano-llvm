@@ -149,6 +149,17 @@ example : True := by
     -- 7. `outOfBudget` inside `runForSearch` on target (`heartbeats := 1` with halted source + looping target)
     expectStop .heartbeats "expected heartbeats on looping target"
       (← findCounterexample retZeroDef loopDef { heartbeats := 1, env := bigEnv })
+    -- Multiple candidates exercise propagation of a stop through the pool and sum loops.
+    let pair := [llvm-definition|
+      define i32 @pair(i32 %x, i32 %y) {
+      entry:
+        %z = add i32 %x, %y
+        ret i32 %z
+      }
+    ]
+    for budget in [1, 2, 4, 8] do
+      expectStop .heartbeats s!"expected heartbeats while enumerating pairs ({budget})"
+        (← findCounterexample pair pair { heartbeats := budget })
   trivial
 
 end LeanNanoLlvm.Tests.Tactic.DisproveSearch

@@ -24,6 +24,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          use-github-cache: false
+      - name: Verify the pinned Lean compiler and Lake manifest
+        run: bash scripts/check_toolchain.sh
+      - run: lake build
       - name: Run CLI smoke test
         run: lake exe lean-nano-llvm
       - name: Run standalone .ll regression suite

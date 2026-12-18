@@ -192,6 +192,12 @@ theorem call_returning_pointer :
 
 /-! ### Direct helper tactic edge cases -/
 
+/-- The preliminary simplifier closes the goal before the main pass. -/
+example (x y : PoisonOr (BitVec 8)) (ty : AST.LlvmType)
+    (f : RegisterValue → RegisterValue → Except ExecError RegisterValue) :
+    liftBinaryPure ty (.bv 8 x) (.bv 8 y) f = f (.bv 8 x) (.bv 8 y) := by
+  llvm_simp_after_step
+
 /-- `llvm_simp_after_step` closing a goal directly (`| none => replaceMainGoal []`). -/
 example : (1 : Nat) = 1 := by
   llvm_simp_after_step

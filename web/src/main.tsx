@@ -52,7 +52,7 @@ const repository = 'https://github.com/arco-compilers/lean-nano-llvm'
 const preNote = 'The page found no values of the parameters that satisfy the precondition (pre). ' +
   'If there are none, the theorem says nothing: check the precondition.'
 const compilerNote = 'This proof uses bv_decide or native_decide, so it also trusts Lean\'s compiler ' +
-  '(the axiom Lean.ofReduceBool), not only Lean\'s kernel.'
+  'as well as Lean\'s kernel.'
 
 /**
  * `text`, with the seconds it has been shown once that is 3 or more, so that a slow step can be

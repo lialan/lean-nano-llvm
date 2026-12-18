@@ -229,7 +229,7 @@ llvm_refine
 ```
 
 A `bv_decide` proof trusts more than other proofs.
-Lean runs compiled code to check the solver's answer (the axiom `Lean.ofReduceBool`).
+Lean runs compiled code to check the solver's answer and records a per-proof axiom.
 So the proof trusts Lean's compiler, not only Lean's kernel.
 The page still says **Proved**, with a note that the proof trusts the compiler.
 The same holds for `native_decide`.

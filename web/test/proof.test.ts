@@ -101,6 +101,8 @@ test('keeps failed tactics, unfinished proofs, and theorems using sorry uncertif
   const proofs = ['rfl', 'sorry'].map(tacticProof).concat([
     // an axiom of the user's
     'axiom fake : False\nllvm_theorem := fake.elim',
+    // A native-looking name alone cannot certify an incorrect computation.
+    'axiom fake._native.native_decide.ax_1_1 : false = true\nllvm_theorem := by cases fake._native.native_decide.ax_1_1',
     // a theorem of the user's with the page's name, and another statement
     'theorem rewrite : True := trivial',
     // no proof at all

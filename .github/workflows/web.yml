@@ -59,6 +59,9 @@ jobs:
           auto-config: false
           build: false
           test: false
+          use-github-cache: false
+      - name: Verify the pinned Lean compiler and Lake manifest
+        run: bash scripts/check_toolchain.sh
       - name: Build the Lean side natively
         run: lake build +LeanNanoLlvm.Refinement.WebSyntax
       - uses: actions/setup-node@v7
@@ -122,17 +125,13 @@ jobs:
           path: |
             ${{ env.WASM_BUILD_DIR }}
             !${{ env.WASM_BUILD_DIR }}/project
-          key: wasm-toolchain-${{ hashFiles('lean-toolchain') }}-${{ env.NANO_EMSDK_VERSION }}-${{ hashFiles('web/scripts/**', 'web/host/**') }}
-          restore-keys: |
-            wasm-toolchain-${{ hashFiles('lean-toolchain') }}-${{ env.NANO_EMSDK_VERSION }}-
+          key: wasm-toolchain-${{ runner.os }}-${{ runner.arch }}-${{ env.NANO_EMSDK_VERSION }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
       - name: Restore the project's 32-bit build
         id: project-cache
         uses: actions/cache/restore@v6
         with:
           path: ${{ env.WASM_BUILD_DIR }}/project
-          key: wasm-project-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('LeanNanoLlvm/**', 'lakefile.toml') }}
-          restore-keys: |
-            wasm-project-${{ hashFiles('lean-toolchain') }}-
+          key: wasm-project-${{ runner.os }}-${{ runner.arch }}-${{ env.NANO_EMSDK_VERSION }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
 
       - name: Build Lean for the browser
         id: build

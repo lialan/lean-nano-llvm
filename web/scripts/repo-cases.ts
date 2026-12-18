@@ -172,8 +172,8 @@ export function repoCases() {
         const named = byName.get(word)
         if (!named) continue
         const key = word.split('.').at(-1)!
-        // The one of its own file before it, otherwise any.
-        if (!chosen.has(key)) chosen.set(key, named.findLast((item) => item.file === at.file && item.line < at.line) ?? named.find((item) => item.file !== at.file))
+        // Private helpers in other files can share names with IR instructions such as load.
+        if (!chosen.has(key)) chosen.set(key, named.findLast((item) => item.file === at.file && item.line < at.line) ?? named.find((item) => item.file !== at.file && !/^private\b/.test(item.block)))
         const item = chosen.get(key)
         if (!item || item === from || used.has(item)) continue
         used.add(item)
